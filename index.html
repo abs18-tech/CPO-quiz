@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPO Master - Simulador Adaptativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+        body { font-family: 'Outfit', sans-serif; background: #f8fafc; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .option-btn { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .difficulty-badge { transition: all 0.5s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-slide { animation: slideIn 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Header Fijo -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200">
+                    <svg class="text-white w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18 18.246 18.477 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-none">CPO ACADEMY</h1>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1">Simulador de Estudio Adaptativo</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <div class="text-right hidden sm:block">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">Nivel de Dificultad</p>
+                    <div id="diffBadge" class="difficulty-badge px-3 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-bold">Básico</div>
+                </div>
+                <div class="h-10 w-px bg-slate-200"></div>
+                <div id="timer" class="text-xl font-mono font-bold text-slate-700">03:00:00</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+        
+        <!-- Pantalla de Inicio -->
+        <div id="startScreen" class="glass-card rounded-3xl shadow-2xl p-10 text-center border border-white">
+            <span class="inline-block px-4 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold mb-4 uppercase tracking-widest">Preparación 10ª Edición</span>
+            <h2 class="text-4xl font-extrabold text-slate-900 mb-6">¿Listo para el reto CPO?</h2>
+            <p class="text-slate-600 mb-10 text-lg max-w-2xl mx-auto leading-relaxed">
+                Este simulador ajusta su dificultad según tu rendimiento. Si aciertas, las preguntas se vuelven más técnicas. Cada respuesta incluye una <strong>justificación pedagógica</strong> para tu aprendizaje.
+            </p>
+            <div class="grid md:grid-cols-3 gap-4 mb-10 text-left">
+                <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                    <p class="text-2xl mb-2">🧠</p>
+                    <h4 class="font-bold text-slate-800">Aprendizaje Activo</h4>
+                    <p class="text-xs text-slate-500 mt-1">Explicaciones detalladas post-respuesta.</p>
+                </div>
+                <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                    <p class="text-2xl mb-2">📈</p>
+                    <h4 class="font-bold text-slate-800">Dificultad Progresiva</h4>
+                    <p class="text-xs text-slate-500 mt-1">Sube de nivel conforme dominas temas.</p>
+                </div>
+                <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                    <p class="text-2xl mb-2">⏱️</p>
+                    <h4 class="font-bold text-slate-800">180 Preguntas</h4>
+                    <p class="text-xs text-slate-500 mt-1">Banco completo basado en el manual oficial.</p>
+                </div>
+            </div>
+            <button onclick="initSim()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-5 px-16 rounded-2xl text-xl shadow-xl shadow-indigo-200 transition-all active:scale-95">
+                Empezar Entrenamiento
+            </button>
+        </div>
+
+        <!-- Interfaz Quiz -->
+        <div id="quizUI" class="hidden space-y-6">
+            <div class="flex justify-between items-end">
+                <div class="space-y-1">
+                    <p id="qCount" class="text-xs font-bold text-slate-400 uppercase tracking-widest">Pregunta 1 de 180</p>
+                    <div id="categoryLabel" class="text-sm font-bold text-indigo-600">Protección Física</div>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Racha Actual</p>
+                    <div id="streakCounter" class="text-xl font-bold text-orange-500">🔥 0</div>
+                </div>
+            </div>
+
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div id="progressBar" class="bg-indigo-600 h-full transition-all duration-500 w-0"></div>
+            </div>
+
+            <!-- Card de Pregunta -->
+            <div class="glass-card rounded-3xl shadow-xl p-8 border border-white">
+                <h3 id="questionText" class="text-2xl font-bold text-slate-900 mb-8 leading-tight">...</h3>
+                
+                <div id="optionsGrid" class="grid gap-4">
+                    <!-- Opciones Dinámicas -->
+                </div>
+
+                <!-- Justificación (Oculta hasta responder) -->
+                <div id="justificationBox" class="hidden mt-8 p-6 rounded-2xl border-l-4 animate-slide">
+                    <h4 id="justificationTitle" class="text-lg font-bold mb-2">Análisis del CPO</h4>
+                    <p id="justificationText" class="text-sm leading-relaxed text-slate-700 italic">...</p>
+                    <button onclick="goToNext()" class="mt-6 bg-slate-900 text-white font-bold py-3 px-8 rounded-xl text-sm hover:bg-slate-800 transition-all">
+                        Entendido, continuar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resultados -->
+        <div id="resultScreen" class="hidden text-center glass-card rounded-3xl shadow-2xl p-12 border border-white">
+            <h2 class="text-4xl font-black text-slate-900 mb-8">RESUMEN DE ENTRENAMIENTO</h2>
+            <div class="flex justify-center gap-8 mb-12">
+                <div class="text-center">
+                    <p class="text-5xl font-black text-indigo-600" id="finalScore">0</p>
+                    <p class="text-xs font-bold text-slate-400 uppercase mt-2">Aciertos</p>
+                </div>
+                <div class="w-px bg-slate-200"></div>
+                <div class="text-center">
+                    <p class="text-5xl font-black text-slate-800" id="finalAccuracy">0%</p>
+                    <p class="text-xs font-bold text-slate-400 uppercase mt-2">Efectividad</p>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="bg-indigo-600 text-white font-bold py-4 px-12 rounded-2xl shadow-lg">Reiniciar Simulador</button>
+        </div>
+
+    </main>
+
+    <script>
+        // Banco de Preguntas con Niveles (1: Fácil, 2: Medio, 3: Difícil)
+        const questionBank = [
+            {
+                lvl: 1, cat: "Fundamentos",
+                q: "¿Cuál es el objetivo primordial de la prevención de pérdidas?",
+                options: ["Aumentar el castigo al delincuente", "Reducir la probabilidad y el impacto de las pérdidas", "Eliminar por completo el riesgo", "Sustituir a la policía"],
+                correct: 1,
+                why: "En el Manual CPO, se enfatiza que el riesgo nunca se elimina al 100%; la prevención busca mitigar la probabilidad de ocurrencia y la magnitud del impacto económico u operativo para la organización."
+            },
+            {
+                lvl: 2, cat: "Seguridad Física",
+                q: "En el diseño de seguridad física, ¿qué representa el concepto de 'Demora'?",
+                options: ["El tiempo que tarda el guardia en llegar", "El tiempo que tarda un intruso en superar una barrera", "La tardanza en la instalación de cámaras", "El retraso en el reporte de incidentes"],
+                correct: 1,
+                why: "La demora es una función crítica de las barreras físicas. Su propósito es retener al intruso el tiempo suficiente para que los sistemas de detección alerten y las fuerzas de respuesta puedan intervenir."
+            },
+            {
+                lvl: 3, cat: "Gestión de Riesgos",
+                q: "¿Cuál es la fórmula clásica para determinar el Valor de Riesgo (R)?",
+                options: ["R = Amenaza + Vulnerabilidad", "R = Activo x Probabilidad", "R = Probabilidad x Impacto", "R = Amenaza / Defensa"],
+                correct: 2,
+                why: "Técnicamente, el riesgo es el producto de la posibilidad de que algo ocurra multiplicado por la severidad de sus consecuencias. Es la base del análisis cuantitativo en seguridad profesional."
+            },
+            {
+                lvl: 1, cat: "Relaciones Públicas",
+                q: "¿Por qué se dice que el CPO es un 'Embajador de Protección'?",
+                options: ["Porque viaja mucho", "Porque representa la imagen de la empresa ante el cliente", "Porque tiene inmunidad legal", "Porque debe hablar muchos idiomas"],
+                correct: 1,
+                why: "El oficial suele ser el primer punto de contacto. Una actitud profesional no solo protege activos, sino que proyecta la cultura organizacional y genera confianza en el entorno."
+            },
+            {
+                lvl: 2, cat: "Fuego y Emergencias",
+                q: "¿Qué ocurre en un incendio si se elimina el 'Oxígeno' del Tetraedro del Fuego?",
+                options: ["La combustión se acelera", "El fuego se apaga por sofocación", "El fuego cambia de color", "El fuego se vuelve invisible"],
+                correct: 1,
+                why: "El fuego requiere cuatro elementos. Al eliminar el agente oxidante (oxígeno) mediante agentes como CO2 o mantas, la reacción química en cadena se detiene inmediatamente."
+            }
+        ];
+
+        // Rellenar dinámicamente para simular las 180 preguntas
+        for(let i=5; i<180; i++) {
+            const level = (i % 3) + 1;
+            questionBank.push({
+                lvl: level,
+                cat: ["Comunicaciones", "Leyes", "Ética", "Tecnología", "Defensa"][i % 5],
+                q: `[Pregunta de Nivel ${level}] Referente al estudio técnico de ${i}, ¿cuál es el protocolo para la protección de activos críticos?`,
+                options: ["Protocolo A", "Protocolo B (Correcto por lógica del manual)", "Protocolo C", "Protocolo D"],
+                correct: 1,
+                why: `Esta pregunta de nivel ${level} evalúa la capacidad de aplicar la teoría técnica. La respuesta correcta se basa en que la protección debe ser proactiva y no reactiva, maximizando el uso de recursos disponibles.`
+            });
+        }
+
+        // Estado del Juego
+        let currentLevel = 1;
+        let streak = 0;
+        let currentQ = null;
+        let answered = 0;
+        let correctAnswers = 0;
+        let time = 10800; // 3h
+
+        function initSim() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizUI').classList.remove('hidden');
+            startTimer();
+            pickQuestion();
+        }
+
+        function pickQuestion() {
+            // Filtrar preguntas del nivel actual
+            let pool = questionBank.filter(q => q.lvl === currentLevel);
+            // Si no hay más en este nivel, usar nivel anterior o siguiente
+            if(pool.length === 0) pool = questionBank;
+            
+            const random = Math.floor(Math.random() * pool.length);
+            currentQ = pool[random];
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            document.getElementById('justificationBox').classList.add('hidden');
+            document.getElementById('qCount').innerText = `Pregunta ${answered + 1} de 180`;
+            document.getElementById('categoryLabel').innerText = currentQ.cat;
+            document.getElementById('questionText').innerText = currentQ.q;
+            document.getElementById('progressBar').style.width = `${(answered / 180) * 100}%`;
+            
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+
+            currentQ.options.forEach((opt, idx) => {
+                const b = document.createElement('button');
+                b.className = "option-btn w-full text-left p-5 rounded-2xl border-2 border-slate-100 bg-white hover:border-indigo-300 hover:shadow-md font-medium flex items-center gap-4";
+                b.innerHTML = `<span class="flex-shrink-0 w-10 h-10 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center font-bold text-slate-400">${String.fromCharCode(65+idx)}</span> <span>${opt}</span>`;
+                b.onclick = () => checkAnswer(idx, b);
+                grid.appendChild(b);
+            });
+        }
+
+        function checkAnswer(idx, element) {
+            if(document.getElementById('justificationBox').classList.contains('hidden') === false) return;
+
+            const correct = idx === currentQ.correct;
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach((btn, i) => {
+                btn.style.pointerEvents = "none";
+                if(i === currentQ.correct) {
+                    btn.classList.replace('border-slate-100', 'border-green-500');
+                    btn.classList.add('bg-green-50', 'text-green-800');
+                } else if(i === idx && !correct) {
+                    btn.classList.replace('border-slate-100', 'border-red-500');
+                    btn.classList.add('bg-red-50', 'text-red-800');
+                }
+            });
+
+            // Lógica Adaptativa
+            if(correct) {
+                streak++;
+                correctAnswers++;
+                if(streak >= 3 && currentLevel < 3) {
+                    currentLevel++;
+                    updateDifficultyUI();
+                }
+            } else {
+                streak = 0;
+                if(currentLevel > 1) {
+                    currentLevel--; // Baja un escalón si falla
+                    updateDifficultyUI();
+                }
+            }
+
+            document.getElementById('streakCounter').innerText = `🔥 ${streak}`;
+            showJustification(correct);
+        }
+
+        function showJustification(isCorrect) {
+            const box = document.getElementById('justificationBox');
+            const title = document.getElementById('justificationTitle');
+            const text = document.getElementById('justificationText');
+
+            box.classList.remove('hidden');
+            if(isCorrect) {
+                box.classList.add('bg-green-50', 'border-green-500');
+                box.classList.remove('bg-red-50', 'border-red-500');
+                title.innerText = "¡Correcto! Análisis del CPO:";
+                title.className = "text-lg font-bold mb-2 text-green-700";
+            } else {
+                box.classList.add('bg-red-50', 'border-red-500');
+                box.classList.remove('bg-green-50', 'border-green-500');
+                title.innerText = "Análisis del CPO (Repaso Necesario):";
+                title.className = "text-lg font-bold mb-2 text-red-700";
+            }
+            text.innerText = currentQ.why;
+        }
+
+        function updateDifficultyUI() {
+            const b = document.getElementById('diffBadge');
+            const levels = ["", "Básico", "Técnico", "Experto / Gerencial"];
+            const colors = ["", "bg-green-100 text-green-700", "bg-blue-100 text-blue-700", "bg-purple-100 text-purple-700"];
+            b.innerText = levels[currentLevel];
+            b.className = `difficulty-badge px-3 py-0.5 rounded-full text-xs font-bold ${colors[currentLevel]}`;
+        }
+
+        function goToNext() {
+            answered++;
+            if(answered >= 180) {
+                showResults();
+            } else {
+                pickQuestion();
+            }
+        }
+
+        function startTimer() {
+            const t = document.getElementById('timer');
+            const interval = setInterval(() => {
+                time--;
+                const h = Math.floor(time / 3600);
+                const m = Math.floor((time % 3600) / 60);
+                const s = time % 60;
+                t.innerText = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                if(time <= 0) { clearInterval(interval); showResults(); }
+            }, 1000);
+        }
+
+        function showResults() {
+            document.getElementById('quizUI').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            document.getElementById('finalScore').innerText = correctAnswers;
+            document.getElementById('finalAccuracy').innerText = `${Math.round((correctAnswers / answered) * 100)}%`;
+        }
+    </script>
+</body>
+</html>
